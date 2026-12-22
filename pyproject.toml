@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aegismesh-sentry-trace"
+version = "0.1.0"
+description = "OpenTelemetry / Sentry AI Agent Monitoring demo comparing buggy vs fixed 3-turn SQLite revenue-fanout SRE debugging agents."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "sentry-sdk>=2.20",
+    "pydantic>=2",
+    "pytest>=8",
+    "python-dotenv>=1",
+]
+
+[project.scripts]
+aegismesh-sentry = "aegismesh_sentry.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
