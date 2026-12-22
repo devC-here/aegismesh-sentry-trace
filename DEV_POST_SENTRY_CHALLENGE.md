@@ -135,9 +135,9 @@ with sentry_sdk.start_span(
 
 | Metric | `buggy` Run | `fixed` Run | Exact Delta |
 | :--- | ---: | ---: | ---: |
-| Conversation ID | `aegismesh-buggy-cec239f9baeb` | `aegismesh-fixed-85b3a85c60a6` | Isolated 3-turn threads |
+| Conversation ID | `aegismesh-buggy-3af328b52f62` | `aegismesh-fixed-ce59f3b62128` | Isolated 3-turn threads |
 | Turns | `3` | `3` | — |
-| Total latency (`ms`, local replay) | `6.848` | `3.722` | **`-45.65%`** |
+| Total latency (`ms`, local replay) | `21.949` | `6.888` | **`-68.62%`** |
 | LLM calls (`gen_ai.chat`) | `5` | `3` | `-2` retries |
 | Tool calls (`gen_ai.execute_tool`) | `7` | `3` | **`4` saved** |
 | Schema lookups (`inspect_schema`) | `3` | `1` | **`2` duplicates eliminated** |
@@ -145,10 +145,10 @@ with sentry_sdk.start_span(
 | Broken tool retry loops | `2` | `0` | **`2` eliminated** |
 | Silent errors masked `status="ok"` | `2` | `0` | **`2` eliminated** |
 | Strict error spans (`status="error"`) | `0` | `0` | Clean run (enforced on SQL fail) |
-| Input tokens | `5,913` | `762` | `-5,151` |
+| Input tokens | `5,914` | `762` | `-5,152` |
 | Output tokens | `300` | `188` | `-112` |
-| **Total tokens** | **`6,213`** | **`950`** | **`-84.71%` (`6.54x` bloat)** |
-| **Estimated USD (tier pricing)** | **`$0.017783`** | **`$0.001347`** | **`-92.43%` (`13.2x` cheaper)** |
+| **Total tokens** | **`6,214`** | **`950`** | **`-84.71%` (`6.54x` bloat)** |
+| **Estimated USD (tier pricing)** | **`$0.017786`** | **`$0.001347`** | **`-92.43%` (`13.2x` cheaper)** |
 | Actual API spend USD (`replay`) | `$0.00` | `$0.00` | `$0` offline reproducibility |
 | Reported total net revenue | `$2,110.00` | **`$1,075.00`** | **`$1,035.00` error fixed** |
 | Ground-truth verification passed | `false` | **`true`** | Exact match across 3 regions |
@@ -157,28 +157,28 @@ with sentry_sdk.start_span(
 
 | Mode | Turn | Tier / Model | LLM Calls | Tool Calls | Schema Lookup / Cache Hit | Broken Loops | Input / Output / Total Tokens | Est. USD | Latency (`ms`) |
 | :--- | :--- | :--- | ---: | ---: | :---: | ---: | :---: | ---: | ---: |
-| `buggy` | 1. `triage` | `flagship:gpt-4o` | `3` | `4` | `1` / `0` | `2` | `2,441 / 152 / 2,593` | `$0.007623` | `4.049` |
-| `buggy` | 2. `patch_and_verify` | `flagship:gpt-4o` | `1` | `2` | `1` / `0` | `0` | `1,515 / 98 / 1,613` | `$0.004768` | `1.137` |
-| `buggy` | 3. `audit_signoff` | `flagship:gpt-4o` | `1` | `1` | `1` / `0` | `0` | `1,957 / 50 / 2,007` | `$0.005392` | `0.71` |
-| `fixed` | 1. `triage` | `lightweight:gpt-4o-mini` | `1` | `2` | `1` / `0` | `0` | `185 / 76 / 261` | `$0.000073` | `1.169` |
-| `fixed` | 2. `patch_and_verify` | `flagship:gpt-4o` | `1` | `1` | `0` / `1` | `0` | `321 / 39 / 360` | `$0.001192` | `1.963` |
-| `fixed` | 3. `audit_signoff` | `lightweight:gpt-4o-mini` | `1` | `0` | `0` / `1` | `0` | `256 / 73 / 329` | `$0.000082` | `0.481` |
+| `buggy` | 1. `triage` | `flagship:gpt-4o` | `3` | `4` | `1` / `0` | `2` | `2,441 / 152 / 2,593` | `$0.007623` | `8.813` |
+| `buggy` | 2. `patch_and_verify` | `flagship:gpt-4o` | `1` | `2` | `1` / `0` | `0` | `1,515 / 98 / 1,613` | `$0.004768` | `6.195` |
+| `buggy` | 3. `audit_signoff` | `flagship:gpt-4o` | `1` | `1` | `1` / `0` | `0` | `1,958 / 50 / 2,008` | `$0.005395` | `4.134` |
+| `fixed` | 1. `triage` | `lightweight:gpt-4o-mini` | `1` | `2` | `1` / `0` | `0` | `185 / 76 / 261` | `$0.000073` | `1.708` |
+| `fixed` | 2. `patch_and_verify` | `flagship:gpt-4o` | `1` | `1` | `0` / `1` | `0` | `321 / 39 / 360` | `$0.001192` | `3.773` |
+| `fixed` | 3. `audit_signoff` | `lightweight:gpt-4o-mini` | `1` | `0` | `0` / `1` | `0` | `256 / 73 / 329` | `$0.000082` | `0.925` |
 
 ### What Went Wrong: 4 Hidden Bugs Revealed Only by Traces
 
 Without `gen_ai.*` span visibility, the `buggy` run finished cleanly with **every span green** (`span_status: "ok"` across all 3 turns) — while quietly delivering bad financials at `6.54x` the token cost and `13.2x` the estimated price:
 
 1. **Silent `{"ok": false}` broken tool-call retry loops masked as `status="ok"`:** In Turn 1 (`triage`), the agent twice hallucinated non-existent columns (`SUM(net_rev)` and `SUM(o.net_revenue)` on `orders`). SQLite threw `OperationalError`, the tool wrapper caught the exception and returned `{"ok": false, "error": "..."}`, and the span still reported `status="ok"`. Result: `broken_tool_loops = 2`, `silent_error_spans_masked_ok = 2`, `strict_error_spans = 0` — completely invisible to crash-only alerting.
-2. **Raw table-dump prompt bloat + retry amplification:** The `buggy` agent injected full CSV dumps (`dump_raw_tables_csv`) directly into prompt context and repeated them across retries. Turn 1 alone burned **`2,441` input tokens** (`2,593` total), and the 3-turn session hit **`6,213` tokens** vs. **`950`** after compaction (`6.54x` bloat).
+2. **Raw table-dump prompt bloat + retry amplification:** The `buggy` agent injected full CSV dumps (`dump_raw_tables_csv`) directly into prompt context and repeated them across retries. Turn 1 alone burned **`2,441` input tokens** (`2,593` total), and the 3-turn session hit **`6,214` tokens** vs. **`950`** after compaction (`6.54x` bloat).
 3. **Duplicate uncached `inspect_schema` lookups across all 3 turns:** Because schema metadata wasn't cached across conversation state, `inspect_schema` executed once in Turn 1, again in Turn 2, and a third time in Turn 3 (`schema_lookups = 3`, `duplicate_schema_calls = 2`, `schema_cache_hits = 0`).
-4. **Wrong model-tier routing:** Every turn — including trivial schema triage and final post-mortem formatting — defaulted to `flagship:gpt-4o`. Turn 3 alone spent `$0.005392` in estimated flagship tokens (`2,007` total tokens) just to format a summary, vs. **`$0.000082`** (`329` tokens) on `lightweight:gpt-4o-mini` — a **`65.8x`** single-turn cost disparity.
+4. **Wrong model-tier routing:** Every turn — including trivial schema triage and final post-mortem formatting — defaulted to `flagship:gpt-4o`. Turn 3 alone spent `$0.005395` in estimated flagship tokens (`2,008` total tokens) just to format a summary, vs. **`$0.000082`** (`329` tokens) on `lightweight:gpt-4o-mini` — a **`65.8x`** single-turn cost disparity.
 
 ### How I Fixed It
 
 1. **Strict Pydantic v2 tool schemas + honest span statuses:** Inputs validate against `InspectSchemaInput`, `ExecuteSqlInput`, and `VerifyRevenuePatchInput` (`extra="forbid"`), and failed tool calls in strict mode immediately call `set_span_error(...)` (`span.status = "error"`, `otel.status_code = "ERROR"`, `sentry.status_detail = "internal_error"`). Verified directly in `tests/test_tracing_and_agent.py`.
-2. **Semantic context compaction:** Replaced raw CSV table dumps with `_compact_schema_summary()` (table name, row count, typed columns, foreign keys), cutting input tokens from **`5,913` → `762`** (`-87.11%`).
+2. **Semantic context compaction:** Replaced raw CSV table dumps with `_compact_schema_summary()` (table name, row count, typed columns, foreign keys), cutting input tokens from **`5,914` → `762`** (`-87.12%`).
 3. **Cross-turn schema cache:** Cached the Turn 1 `inspect_schema` output inside the conversation runner so Turns 2 and 3 hit cache (`schema_lookups`: `3 → 1`, `schema_cache_hits`: `0 → 2`, `duplicate_schema_calls`: `2 → 0`).
-4. **Task-aware model-tier routing:** Routed `triage` and `audit_signoff` to `lightweight:gpt-4o-mini` and reserved `flagship:gpt-4o` strictly for `patch_and_verify` SQL synthesis — slashing estimated USD from **`$0.017783` → `$0.001347`** (`-92.43%`).
+4. **Task-aware model-tier routing:** Routed `triage` and `audit_signoff` to `lightweight:gpt-4o-mini` and reserved `flagship:gpt-4o` strictly for `patch_and_verify` SQL synthesis — slashing estimated USD from **`$0.017786` → `$0.001347`** (`-92.43%`).
 5. **Pre-aggregated CTE SQL fix verified against SQLite ground truth:** Order `101` has 2 items *and* 2 refunds (a 4× Cartesian fan-out on a naive `JOIN`), and Order `104` is `cancelled`. Pre-aggregating `item_totals` and `refund_totals` before joining fixes the inflation completely:
 
 ```sql
@@ -224,17 +224,17 @@ ORDER BY it.region;
 
 > *Captured directly from Sentry after running `.venv\Scripts\python -m aegismesh_sentry.cli run --mode both --provider replay --out trace_report.json` against a free Sentry Python project (zero paid API spend; tier-estimated USD cost attribution).*
 
-**[INSERT SENTRY SCREENSHOT 1]**
-*Caption: Sentry **Dashboards → AI Agents** (`Overview` / `Models` / `Tools`) comparing the `buggy` and `fixed` runs side-by-side — showing total tokens dropping `6,213 → 950` (`-84.71%`), estimated cost dropping `$0.017783 → $0.001347` (`-92.43%`), and model routing shifting trivial turns onto `gpt-4o-mini`.*
+![Sentry Explore -> Agents dashboard showing $0.0191 total estimated cost across 6 agent runs and 10 tool calls for both aegismesh-buggy-3af328b52f62 and aegismesh-fixed-ce59f3b62128](https://raw.githubusercontent.com/devC-here/aegismesh-sentry-trace/main/docs/screenshots/01_sentry_ai_agents_dashboard.png)
+*Sentry **Explore → Agents** overview showing `$0.0191` combined estimated cost (`gpt-4o`: `$0.019`, `gpt-4o-mini`: `$0.000156`), `6` agent runs, `10` tool calls (`run_sql_query`: `5`, `inspect_schema`: `4`, `verify_revenue_patch`: `1`), and both stitched conversations side by side (`$0.0178` vs `<$0.01`).*
 
-**[INSERT SENTRY SCREENSHOT 2]**
-*Caption: Sentry **Explore → Traces → AI Spans** waterfall for the **`buggy`** conversation (`aegismesh-buggy-cec239f9baeb`), exposing the 2 silent `{"ok": false}` broken tool-call retry loops masked as `status="ok"`, raw CSV table-dump token bloat, flagship model usage on every turn, and 3 duplicate uncached `inspect_schema` spans.*
+![Sentry Explore -> Traces waterfall for trace ad5ee6a43d6d showing 24 spans, Issues 0, and silent ok:false SQL error output](https://raw.githubusercontent.com/devC-here/aegismesh-sentry-trace/main/docs/screenshots/02_sentry_buggy_waterfall.png)
+*Sentry **Explore → Traces** waterfall (`ad5ee6a43d6d`, `24` spans, **`Issues 0`**) — expanding `execute_tool run_sql_query` exposes the silent masked failure `{"error": "no such column: net_rev", "ok": false}` that crash-only monitoring completely misses.*
 
-**[INSERT SENTRY SCREENSHOT 3]**
-*Caption: Sentry **Explore → Traces → AI Spans** waterfall for the **`fixed`** conversation (`aegismesh-fixed-85b3a85c60a6`), showing compacted context, 1 cached `inspect_schema` call reused across Turns 2–3, `gpt-4o-mini` handling triage and sign-off, and the SQLite verification span confirming exact net revenue **`$1,075.00`**.*
+![Sentry Explore -> Agents Conversation Timeline for aegismesh-fixed-ce59f3b62128 showing 950 tokens, model routing, and verified $1,075.00 net revenue](https://raw.githubusercontent.com/devC-here/aegismesh-sentry-trace/main/docs/screenshots/03_sentry_fixed_waterfall.png)
+*Sentry **Explore → Agents → Conversations** Timeline for **`aegismesh-fixed-ce59f3b62128`** — `3` LLM calls, **`950` tokens**, `<$0.01` cost, model routing (`gpt-4o-mini` → `gpt-4o` → `gpt-4o-mini`), zero redundant `inspect_schema` calls, and `verify_revenue_patch` confirming `actual_total_net: 1075`, `expected_total_net: 1075`, `inflation_delta: 0`, `passed: true` with `EXPLAIN QUERY PLAN`.*
 
-**[INSERT SENTRY SCREENSHOT 4]**
-*Caption: Sentry **Explore → Agents → Conversations** stitching all 3 turns (`triage` → `patch_and_verify` → `audit_signoff`) into one unified transcript via `gen_ai.conversation.id`.*
+![Sentry Explore -> Agents Conversation Timeline for aegismesh-buggy-3af328b52f62 showing 6.2K tokens, 3x uncached inspect_schema calls, and RAW_DATABASE_CSV_EXPORT prompt bloat](https://raw.githubusercontent.com/devC-here/aegismesh-sentry-trace/main/docs/screenshots/04_sentry_conversations.png)
+*Sentry **Explore → Agents → Conversations** Timeline for **`aegismesh-buggy-3af328b52f62`** — all `3` turns stitched via `gen_ai.conversation.id` (`5` LLM calls, **`6.2K` tokens**, **`$0.0178`** cost, `Errors 0`), clearly exposing `3×` uncached `1.27 kB` `inspect_schema` calls and `RAW_DATABASE_CSV_EXPORT` prompt bloat inside `chat gpt-4o`.*
 
 ---
 
@@ -242,14 +242,14 @@ ORDER BY it.region;
 
 ### 1. Multi-Turn Conversations via `gen_ai.conversation.id`
 Single-span debugging misses cross-turn waste like repeated `inspect_schema` calls. Using `sentry_sdk.ai.utils.set_conversation_id(conversation_id)` wrapped in `try / finally: scope.remove_conversation_id()`, Sentry stitches all 3 separate turn traces into one coherent thread in **Explore → Agents → Conversations** without leaking IDs across concurrent sessions:
-- `aegismesh-buggy-cec239f9baeb` (all 3 uncached, flagship-routed turns together)
-- `aegismesh-fixed-85b3a85c60a6` (all 3 cached, tier-routed turns ending with exact `$1,075.00` verification)
+- `aegismesh-buggy-3af328b52f62` (all 3 uncached, flagship-routed turns together)
+- `aegismesh-fixed-ce59f3b62128` (all 3 cached, tier-routed turns ending with exact `$1,075.00` verification)
 
 ### 2. Catching Broken Tool Calls That Pretend to Succeed
 Traditional exception alerts only trigger when an uncaught exception crashes a handler. Our `buggy` agent's SQL wrapper swallowed `OperationalError` into JSON (`{"ok": false, "error": "no such column: net_rev"}`) and returned `status="ok"` — leaving **`strict_error_spans = 0`** even while **`2` broken tool loops** burned extra LLM turns and led directly to an unverified `+$1,035.00` revenue error. Tagging `aegismesh.tool.ok` and `aegismesh.tool.silent_swallowed` alongside strict `span.status = "error"` (`sentry.status_detail = "internal_error"`) immediately separates real health from masked failure.
 
-### 3. Anatomy of Wasted Tokens (`6,213` → `950`, **`6.54x`** Bloat)
-- **Input tokens drove nearly all the waste:** Input tokens dropped **`87.11%`** (`5,913` → `762`), accounting for `5,151` of the `5,263` total tokens eliminated (`97.87%` of the waste) — raw table dumps repeated across retries dominated cost, not model prose (`300` vs. `188` output tokens).
+### 3. Anatomy of Wasted Tokens (`6,214` → `950`, **`6.54x`** Bloat)
+- **Input tokens drove nearly all the waste:** Input tokens dropped **`87.12%`** (`5,914` → `762`), accounting for `5,152` of the `5,264` total tokens eliminated (`97.87%` of the waste) — raw table dumps repeated across retries dominated cost, not model prose (`300` vs. `188` output tokens).
 - **Compounding effect with model-tier routing:** Removing bloat alone cuts tokens by `84.71%`; pairing compaction with `gpt-4o-mini` routing on `triage` and `audit_signoff` multiplies the savings into a **`92.43%` estimated cost reduction** (`13.2x` cheaper) while simultaneously fixing the `$1,035.00` SQL join fan-out error.
 
 *Try the zero-setup browser cockpit of the parent runtime at [https://devc-here.github.io/aegismesh/](https://devc-here.github.io/aegismesh/) or run the companion CLI offline or with your own `SENTRY_DSN` via [https://github.com/devC-here/aegismesh-sentry-trace](https://github.com/devC-here/aegismesh-sentry-trace).*

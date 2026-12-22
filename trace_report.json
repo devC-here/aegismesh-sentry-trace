@@ -2,14 +2,14 @@
   "schema_version": "1.0.0",
   "project": "aegismesh-sentry-trace",
   "provider": "replay",
-  "sentry_dsn_configured": false,
+  "sentry_dsn_configured": true,
   "sentry_sdk_version": "3.1.0",
   "buggy": {
     "mode": "buggy",
     "provider": "replay",
-    "conversation_id": "aegismesh-buggy-cec239f9baeb",
+    "conversation_id": "aegismesh-buggy-3af328b52f62",
     "turns_count": 3,
-    "total_latency_ms": 6.848,
+    "total_latency_ms": 21.949,
     "total_llm_calls": 5,
     "total_tool_calls": 7,
     "schema_lookups": 3,
@@ -18,10 +18,10 @@
     "broken_tool_loops": 2,
     "silent_error_spans_masked_ok": 2,
     "strict_error_spans": 0,
-    "input_tokens": 5913,
+    "input_tokens": 5914,
     "output_tokens": 300,
-    "total_tokens": 6213,
-    "estimated_usd": 0.017783,
+    "total_tokens": 6214,
+    "estimated_usd": 0.017786,
     "pricing_basis": "published_tier_estimate_usd_per_1m_tokens_not_actual_spend",
     "actual_api_spend_usd": 0.0,
     "model_tiers_used": {
@@ -55,7 +55,7 @@
       {
         "turn_index": 1,
         "turn_name": "triage",
-        "conversation_id": "aegismesh-buggy-cec239f9baeb",
+        "conversation_id": "aegismesh-buggy-3af328b52f62",
         "model_tier": "flagship",
         "request_model": "gpt-4o",
         "response_model": "gpt-4o",
@@ -68,14 +68,14 @@
         "output_tokens": 152,
         "total_tokens": 2593,
         "estimated_usd": 0.007623,
-        "latency_ms": 4.049,
+        "latency_ms": 8.813,
         "span_status": "ok",
         "summary": "2 silent column-error loops masked ok; fallback JOIN returned inflated $2,110.00."
       },
       {
         "turn_index": 2,
         "turn_name": "patch_and_verify",
-        "conversation_id": "aegismesh-buggy-cec239f9baeb",
+        "conversation_id": "aegismesh-buggy-3af328b52f62",
         "model_tier": "flagship",
         "request_model": "gpt-4o",
         "response_model": "gpt-4o",
@@ -88,14 +88,14 @@
         "output_tokens": 98,
         "total_tokens": 1613,
         "estimated_usd": 0.004768,
-        "latency_ms": 1.137,
+        "latency_ms": 6.195,
         "span_status": "ok",
         "summary": "Duplicate schema lookup #2 + unverified naive JOIN returned $2,110.00."
       },
       {
         "turn_index": 3,
         "turn_name": "audit_signoff",
-        "conversation_id": "aegismesh-buggy-cec239f9baeb",
+        "conversation_id": "aegismesh-buggy-3af328b52f62",
         "model_tier": "flagship",
         "request_model": "gpt-4o",
         "response_model": "gpt-4o",
@@ -104,11 +104,11 @@
         "schema_lookups": 1,
         "schema_cache_hits": 0,
         "broken_tool_loops": 0,
-        "input_tokens": 1957,
+        "input_tokens": 1958,
         "output_tokens": 50,
-        "total_tokens": 2007,
-        "estimated_usd": 0.005392,
-        "latency_ms": 0.71,
+        "total_tokens": 2008,
+        "estimated_usd": 0.005395,
+        "latency_ms": 4.134,
         "span_status": "ok",
         "summary": "Duplicate schema lookup #3 on flagship tier; unverified sign-off $2,110.00."
       }
@@ -118,9 +118,9 @@
   "fixed": {
     "mode": "fixed",
     "provider": "replay",
-    "conversation_id": "aegismesh-fixed-85b3a85c60a6",
+    "conversation_id": "aegismesh-fixed-ce59f3b62128",
     "turns_count": 3,
-    "total_latency_ms": 3.722,
+    "total_latency_ms": 6.888,
     "total_llm_calls": 3,
     "total_tool_calls": 3,
     "schema_lookups": 1,
@@ -166,7 +166,7 @@
       {
         "turn_index": 1,
         "turn_name": "triage",
-        "conversation_id": "aegismesh-fixed-85b3a85c60a6",
+        "conversation_id": "aegismesh-fixed-ce59f3b62128",
         "model_tier": "lightweight",
         "request_model": "gpt-4o-mini",
         "response_model": "gpt-4o-mini",
@@ -179,14 +179,14 @@
         "output_tokens": 76,
         "total_tokens": 261,
         "estimated_usd": 7.3e-05,
-        "latency_ms": 1.169,
+        "latency_ms": 1.708,
         "span_status": "ok",
         "summary": "Schema cached once; reproduced fan-out $2,110.00 with EXPLAIN QUERY PLAN."
       },
       {
         "turn_index": 2,
         "turn_name": "patch_and_verify",
-        "conversation_id": "aegismesh-fixed-85b3a85c60a6",
+        "conversation_id": "aegismesh-fixed-ce59f3b62128",
         "model_tier": "flagship",
         "request_model": "gpt-4o",
         "response_model": "gpt-4o",
@@ -199,14 +199,14 @@
         "output_tokens": 39,
         "total_tokens": 360,
         "estimated_usd": 0.001192,
-        "latency_ms": 1.963,
+        "latency_ms": 3.773,
         "span_status": "ok",
         "summary": "Schema cache hit; SQLite sandbox verified exact $1,075.00."
       },
       {
         "turn_index": 3,
         "turn_name": "audit_signoff",
-        "conversation_id": "aegismesh-fixed-85b3a85c60a6",
+        "conversation_id": "aegismesh-fixed-ce59f3b62128",
         "model_tier": "lightweight",
         "request_model": "gpt-4o-mini",
         "response_model": "gpt-4o-mini",
@@ -219,7 +219,7 @@
         "output_tokens": 73,
         "total_tokens": 329,
         "estimated_usd": 8.2e-05,
-        "latency_ms": 0.481,
+        "latency_ms": 0.925,
         "span_status": "ok",
         "summary": "Schema cache hit on lightweight tier; signed off $1,075.00 (sha256=521b7629e271...)."
       }
@@ -235,7 +235,7 @@
     "duplicate_schema_calls_eliminated": 2,
     "broken_tool_loops_eliminated": 2,
     "silent_masked_errors_eliminated": 2,
-    "latency_reduction_pct": 45.65,
+    "latency_reduction_pct": 68.62,
     "revenue_error_fixed_usd": 1035.0
   }
 }
